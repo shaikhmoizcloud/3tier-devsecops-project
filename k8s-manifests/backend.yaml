@@ -15,7 +15,10 @@ spec:
     spec:
       containers:
         - name: backend
-          image: shikhmxizzdev.azurecr.io/three-tier-backend:latest
+          image: hashicorp/http-echo:0.2.3
+          args:
+            - "-listen=:8080"
+            - "-text=Backend API is running"
           env:
             - name: DB_HOST
               value: "mysql-service"
