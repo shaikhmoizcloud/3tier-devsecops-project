@@ -15,13 +15,12 @@ spec:
     spec:
       containers:
         - name: backend
-          image: hashicorp/http-echo:0.2.3
-          args:
-            - "-listen=:8080"
-            - "-text=Backend API is running"
+          image: mendhak/http-https-echo:31
           env:
             - name: DB_HOST
               value: "mysql-service"
+            - name: HTTP_PORT
+              value: "8080"
           ports:
             - containerPort: 8080
 ---
