@@ -3,134 +3,120 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>S.H.I.E.L.D. // AVENGERS TACTICAL COMMAND</title>
+  <title>S.H.I.E.L.D. // AVENGERS COMMAND</title>
   <style>
-    :root {
-      --bg: #070b14;
-      --panel: #0f172a;
-      --border: #1e3a8a;
-      --accent: #38bdf8;
-      --danger: #ef4444;
-      --success: #22c55e;
-      --text: #e2e8f0;
-    }
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body {
-      margin: 0; background: radial-gradient(circle at top, #0f1c3f, var(--bg));
-      color: var(--text); min-height: 100vh; padding: 24px;
+      margin: 0; padding: 24px; min-height: 100vh;
+      background: radial-gradient(circle at top, #0f1e44, #060913);
+      color: #e2e8f0;
     }
-    .container { max-width: 1000px; margin: 0 auto; }
+    .wrap { max-width: 980px; margin: 0 auto; }
     header {
       display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 2px solid var(--border); padding-bottom: 16px; margin-bottom: 24px;
+      border-bottom: 2px solid #1d4ed8; padding-bottom: 14px; margin-bottom: 22px;
     }
-    h1 { margin: 0; letter-spacing: 2px; color: var(--accent); font-size: 1.6rem; }
-    .badge {
-      padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: bold;
-      background: rgba(56, 189, 248, 0.15); border: 1px solid var(--accent);
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: 1.5px; color: #38bdf8; }
+    .pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: bold;
+      background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8;
     }
     .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
     @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
-    .card {
-      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
-      border-radius: 12px; padding: 20px; box-shadow: 0 0 25px rgba(30, 58, 138, 0.3);
+    .box {
+      background: rgba(15, 23, 42, 0.92); border: 1px solid #1e3a8a;
+      border-radius: 12px; padding: 18px;
     }
-    .card h2 { margin-top: 0; font-size: 1.1rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; }
+    h2 { margin-top: 0; font-size: 1.05rem; color: #38bdf8; }
     input, select, button {
-      width: 100%; padding: 10px 12px; margin-top: 10px; border-radius: 8px;
-      border: 1px solid #334155; background: #020617; color: var(--text); font-size: 0.95rem;
+      width: 100%; padding: 10px; margin-top: 10px; border-radius: 8px;
+      border: 1px solid #334155; background: #020617; color: #f8fafc; font-size: 0.95rem;
     }
     button {
-      background: linear-gradient(90deg, #0284c7, #2563eb); border: none;
-      font-weight: bold; cursor: pointer; letter-spacing: 1px; margin-top: 16px;
+      background: linear-gradient(90deg, #0284c7, #2563eb);
+      border: none; font-weight: bold; cursor: pointer; margin-top: 14px;
     }
-    button:hover { opacity: 0.9; }
-    .hero-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-    .hero-item {
-      background: #020617; border: 1px solid #1e293b; border-left: 4px solid var(--accent);
-      border-radius: 8px; padding: 14px; position: relative;
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+    .hero {
+      background: #020617; border: 1px solid #1e293b; border-left: 4px solid #38bdf8;
+      border-radius: 8px; padding: 12px;
     }
-    .hero-item.deployed { border-left-color: var(--danger); }
-    .hero-name { font-weight: bold; font-size: 1.05rem; color: #fff; }
-    .hero-alias { font-size: 0.85rem; color: #94a3b8; margin-bottom: 8px; }
-    .status-tag {
-      display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 4px;
-      background: rgba(34, 197, 94, 0.2); color: var(--success);
+    .hero.deployed { border-left-color: #ef4444; }
+    .hero strong { display: block; font-size: 1.05rem; color: #fff; }
+    .hero small { display: block; color: #94a3b8; margin: 4px 0 8px; }
+    .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem;
+      background: rgba(34, 197, 94, 0.2); color: #4ade80;
     }
-    .status-tag.deployed { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
-    .actions { display: flex; gap: 8px; margin-top: 10px; }
-    .actions button { margin-top: 0; padding: 6px; font-size: 0.8rem; }
-    .btn-del { background: #991b1b; }
+    .tag.deployed { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .row { display: flex; gap: 8px; margin-top: 10px; }
+    .row button { margin-top: 0; padding: 6px; font-size: 0.8rem; }
+    .del { background: #991b1b; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="wrap">
     <header>
       <h1>⚡ AVENGERS INITIATIVE // COMMAND</h1>
-      <div class="badge" id="systemStatus">CONNECTING TO BACKEND...</div>
+      <div class="pill" id="statusPill">CONNECTING...</div>
     </header>
-
     <div class="grid">
-      <div class="card">
+      <div class="box">
         <h2>Recruit / Dispatch Avenger</h2>
-        <form id="heroForm">
-          <input type="text" id="alias" placeholder="Hero Alias (e.g. Iron Man)" required />
-          <input type="text" id="realName" placeholder="Identity (e.g. Tony Stark)" required />
-          <input type="text" id="specialty" placeholder="Power / Tech (e.g. Mark LXXXV Armor)" required />
+        <form id="addForm">
+          <input id="alias" placeholder="Hero Alias (e.g. Iron Man)" required />
+          <input id="realName" placeholder="Real Name (e.g. Tony Stark)" required />
+          <input id="specialty" placeholder="Suit / Power (e.g. Mark LXXXV)" required />
           <select id="status">
-            <option value="STANDBY">STANDBY AT COMPOUND</option>
-            <option value="DEPLOYED">DEPLOYED ON MISSION</option>
+            <option value="STANDBY">STANDBY</option>
+            <option value="DEPLOYED">DEPLOYED</option>
           </select>
-          <button type="submit">+ REGISTER AVENGER</button>
+          <button type="submit">+ ADD TO ROSTER</button>
         </form>
       </div>
-
-      <div class="card">
-        <h2>Active Roster (Live Database)</h2>
-        <div class="hero-list" id="heroList">Loading roster...</div>
+      <div class="box">
+        <h2>Avengers Roster</h2>
+        <div class="cards" id="roster">Loading...</div>
       </div>
     </div>
   </div>
-
   <script>
-    const API_BASE = '/api';
-
     async function checkHealth() {
       try {
-        const res = await fetch(`${API_BASE}/health`);
-        const data = await res.json();
-        document.getElementById('systemStatus').textContent = `ONLINE // DB: ${data.db.toUpperCase()}`;
+        const r = await fetch('/api/health');
+        const d = await r.json();
+        document.getElementById('statusPill').textContent = 'ONLINE // JAVA 17';
       } catch {
-        document.getElementById('systemStatus').textContent = 'BACKEND OFFLINE';
+        document.getElementById('statusPill').textContent = 'BACKEND OFFLINE';
       }
     }
 
-    async function loadHeroes() {
-      const list = document.getElementById('heroList');
+    async function loadRoster() {
+      const el = document.getElementById('roster');
       try {
-        const res = await fetch(`${API_BASE}/avengers`);
-        const heroes = await res.json();
-        list.innerHTML = heroes.map(h => `
-          <div class="hero-item ${h.status === 'DEPLOYED' ? 'deployed' : ''}">
-            <div class="hero-name">${h.alias}</div>
-            <div class="hero-alias">${h.real_name} • ${h.specialty}</div>
-            <span class="status-tag ${h.status === 'DEPLOYED' ? 'deployed' : ''}">${h.status}</span>
-            <div class="actions">
-              <button onclick="toggleStatus(${h.id}, '${h.status === 'STANDBY' ? 'DEPLOYED' : 'STANDBY'}')">
+        const r = await fetch('/api/avengers');
+        const items = await r.json();
+        el.innerHTML = items.map(h => `
+          <div class="hero ${h.status === 'DEPLOYED' ? 'deployed' : ''}">
+            <strong>${h.alias}</strong>
+            <small>${h.real_name} • ${h.specialty}</small>
+            <span class="tag ${h.status === 'DEPLOYED' ? 'deployed' : ''}">${h.status}</span>
+            <div class="row">
+              <button onclick="setStatus(${h.id}, '${h.status === 'STANDBY' ? 'DEPLOYED' : 'STANDBY'}')">
                 ${h.status === 'STANDBY' ? 'Deploy' : 'Recall'}
               </button>
-              <button class="btn-del" onclick="deleteHero(${h.id})">Remove</button>
+              <button class="del" onclick="removeHero(${h.id})">Remove</button>
             </div>
           </div>
         `).join('');
-      } catch (err) {
-        list.innerHTML = '<p>Unable to reach backend API.</p>';
+      } catch {
+        el.innerHTML = '<p>Could not load Avengers roster.</p>';
       }
     }
 
-    document.getElementById('heroForm').addEventListener('submit', async (e) => {
+    document.getElementById('addForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      await fetch(`${API_BASE}/avengers`, {
+      await fetch('/api/avengers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -141,25 +127,25 @@
         })
       });
       e.target.reset();
-      loadHeroes();
+      loadRoster();
     });
 
-    async function toggleStatus(id, status) {
-      await fetch(`${API_BASE}/avengers/${id}`, {
+    async function setStatus(id, status) {
+      await fetch(`/api/avengers/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status })
       });
-      loadHeroes();
+      loadRoster();
     }
 
-    async function deleteHero(id) {
-      await fetch(`${API_BASE}/avengers/${id}`, { method: 'DELETE' });
-      loadHeroes();
+    async function removeHero(id) {
+      await fetch(`/api/avengers/${id}`, { method: 'DELETE' });
+      loadRoster();
     }
 
     checkHealth();
-    loadHeroes();
+    loadRoster();
   </script>
 </body>
 </html>

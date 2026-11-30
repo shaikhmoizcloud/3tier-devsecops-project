@@ -1,7 +1,5 @@
-FROM node:20-alpine
+FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
-COPY package.json ./
-RUN npm install --production
-COPY server.js ./
+COPY target/*.jar app.jar
 EXPOSE 8080
-CMD ["node", "server.js"]
+ENTRYPOINT ["java", "-jar", "app.jar"]

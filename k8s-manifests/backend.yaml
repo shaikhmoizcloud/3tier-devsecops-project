@@ -15,12 +15,10 @@ spec:
     spec:
       containers:
         - name: backend
-          image: mendhak/http-https-echo:31
+          image: shikhmxizzdev.azurecr.io/three-tier-backend:latest
           env:
             - name: DB_HOST
               value: "mysql-service"
-            - name: HTTP_PORT
-              value: "8080"
           ports:
             - containerPort: 8080
 ---
