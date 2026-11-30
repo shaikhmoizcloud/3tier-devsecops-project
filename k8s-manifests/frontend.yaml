@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: shikhmxizzdev.azurecr.io/three-tier-frontend:latest
+          image: nginx:alpine
           ports:
             - containerPort: 80
 ---
