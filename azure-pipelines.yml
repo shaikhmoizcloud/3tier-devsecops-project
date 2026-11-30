@@ -1,9 +1,123 @@
 trigger:
-  - main
+  branches:
+    include:
+      - main
+  paths:
+    exclude:
+      - k8s-manifests/*   # Stops the pipeline from triggering itself when it updates image tags
 
 pool:
-  vmImage: ubuntu-latest
+  name: 'Ubuntu-Agent-Pool'
 
-steps:
-  - script: echo "Configure build and push steps here"
-    displayName: "Placeholder pipeline"
+variables:
+  acrLoginServer: 'shikhmxizzdev.azurecr.io'
+  acrServiceConnection: 'ACR-Conn'
+  backendImage: 'three-tier-backend'
+  frontendImage: 'three-tier-frontend'
+  imageTag: '$(Build.BuildId)'
+
+stages:
+  # STAGE 1: Compile Java code with Maven & scan code quality with SonarQube
+  - stage: Build_And_SonarQube
+    displayName: '1. Maven Build & SonarQube Code Scan'
+    jobs:
+      - job: BuildJob
+        steps:
+          - checkout: self
+            persistCredentials: true
+
+          - task: SonarQubePrepare@6
+            inputs:
+              SonarQube: 'SonarQube-Conn'
+              scannerMode: 'Other'
+              extraProperties: |
+                sonar.projectKey=three-tier-backend
+                sonar.projectName=Three-Tier-Backend
+
+          - task: Maven@4
+            displayName: 'Build Java Backend & Run SonarQube'
+            inputs:
+              mavenPomFile: 'backend/pom.xml'
+              goals: 'clean verify sonar:sonar'
+              javaHomeOption: 'JDKVersion'
+              jdkVersionOption: '1.17'
+
+          - task: SonarQubePublish@6
+            inputs:
+              pollingTimeoutSec: '300'
+
+  # STAGE 2: Scan files with Trivy, build Docker containers, scan containers, push to ACR
+  - stage: Security_And_Docker
+    displayName: '2. Trivy Security Scan, Docker Build & ACR Push'
+    dependsOn: Build_And_SonarQube
+    jobs:
+      - job: DockerJob
+        steps:
+          - checkout: self
+            persistCredentials: true
+
+          - script: |
+              trivy fs --severity HIGH,CRITICAL --exit-code 0 .
+            displayName: 'Trivy Folder Security Scan'
+
+          - task: Docker@2
+            displayName: 'Build Backend Docker Image'
+            inputs:
+              containerRegistry: '$(acrServiceConnection)'
+              repository: '$(backendImage)'
+              command: 'build'
+              Dockerfile: 'backend/Dockerfile'
+              buildContext: 'backend'
+              tags: '$(imageTag)'
+
+          - task: Docker@2
+            displayName: 'Build Frontend Docker Image'
+            inputs:
+              containerRegistry: '$(acrServiceConnection)'
+              repository: '$(frontendImage)'
+              command: 'build'
+              Dockerfile: 'frontend/Dockerfile'
+              buildContext: 'frontend'
+              tags: '$(imageTag)'
+
+          - script: |
+              trivy image --severity HIGH,CRITICAL $(acrLoginServer)/$(backendImage):$(imageTag)
+              trivy image --severity HIGH,CRITICAL $(acrLoginServer)/$(frontendImage):$(imageTag)
+            displayName: 'Trivy Container Image Scan'
+
+          - task: Docker@2
+            displayName: 'Upload Backend Image to ACR'
+            inputs:
+              containerRegistry: '$(acrServiceConnection)'
+              repository: '$(backendImage)'
+              command: 'push'
+              tags: '$(imageTag)'
+
+          - task: Docker@2
+            displayName: 'Upload Frontend Image to ACR'
+            inputs:
+              containerRegistry: '$(acrServiceConnection)'
+              repository: '$(frontendImage)'
+              command: 'push'
+              tags: '$(imageTag)'
+
+  # STAGE 3: Update Kubernetes YAML files in Git so ArgoCD deploys the new version
+  - stage: Update_Git_For_ArgoCD
+    displayName: '3. Update Image Version in Git for ArgoCD'
+    dependsOn: Security_And_Docker
+    jobs:
+      - job: GitOpsUpdate
+        steps:
+          - checkout: self
+            persistCredentials: true
+
+          - script: |
+              git config user.email "ci-bot@azure.com"
+              git config user.name "Azure DevOps Bot"
+              git checkout main
+              sed -i "s|$(acrLoginServer)/$(backendImage):.*|$(acrLoginServer)/$(backendImage):$(imageTag)|g" k8s-manifests/backend.yaml
+              sed -i "s|$(acrLoginServer)/$(frontendImage):.*|$(acrLoginServer)/$(frontendImage):$(imageTag)|g" k8s-manifests/frontend.yaml
+              git add k8s-manifests/
+              git commit -m "Update container tags to $(imageTag) [skip ci]"
+              git push origin main
+            displayName: 'Commit New Version Tag to Git'
